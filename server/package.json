@@ -14,7 +14,10 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
+<<<<<<< HEAD
     "exceljs": "^4.4.0",
+=======
+>>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
     "express": "^4.21.1",
     "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.4.1",
