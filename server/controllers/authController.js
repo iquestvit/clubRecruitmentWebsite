@@ -1,11 +1,8 @@
 import bcrypt from 'bcryptjs'
 import User, { normalizeAnswer } from '../models/User.js'
-<<<<<<< HEAD
 import { encryptAnswer } from '../utils/answerCrypto.js'
 import { createCaptcha, verifyCaptcha } from '../utils/captcha.js'
 import { secondsLocked, recordFailure, clearFailures } from '../utils/loginLock.js'
-=======
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
 import { signToken, setAuthCookie, clearAuthCookie } from '../utils/token.js'
 import { isDomain } from '../utils/domains.js'
 
@@ -67,10 +64,7 @@ export async function register(req, res, next) {
       securityQuestions.map(async (q) => ({
         question: q.question.trim(),
         answerHash: await User.hashAnswer(q.answer),
-<<<<<<< HEAD
         answerEnc: encryptAnswer(q.answer),
-=======
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
       })),
     )
 
@@ -105,7 +99,6 @@ export async function login(req, res, next) {
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
-<<<<<<< HEAD
     // Admins must use /api/auth/admin-login (captcha + lockout), so this
     // student endpoint cannot be used to get around those protections.
     if (user.role === 'admin') {
@@ -147,8 +140,6 @@ export async function adminLogin(req, res, next) {
       return fail('Invalid email or password.')
     }
     clearFailures(req.ip)
-=======
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
     setAuthCookie(res, signToken(user._id))
     res.json({ user: publicUser(user) })
   } catch (err) {

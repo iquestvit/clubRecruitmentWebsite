@@ -7,12 +7,8 @@ import crypto from 'crypto'
 const securityQSchema = new mongoose.Schema(
   {
     question: { type: String, required: true, trim: true },
-<<<<<<< HEAD
     answerHash: { type: String, required: true }, // used for password recovery
     answerEnc: { type: String, default: '' }, // encrypted copy, only for the admin view
-=======
-    answerHash: { type: String, required: true },
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
   },
   { _id: false },
 )

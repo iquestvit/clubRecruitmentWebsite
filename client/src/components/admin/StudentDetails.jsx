@@ -101,7 +101,6 @@ export default function StudentDetails({ studentId, onClose }) {
                 <FieldGrid fields={profile.personal} />
                 {profile.securityQuestions.length > 0 && (
                   <div className="mt-4 border-t border-line pt-3">
-<<<<<<< HEAD
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Security questions and answers</p>
                     <dl className="mt-2 space-y-2 text-sm">
                       {profile.securityQuestions.map((q, i) => (
@@ -113,13 +112,6 @@ export default function StudentDetails({ studentId, onClose }) {
                         </div>
                       ))}
                     </dl>
-=======
-                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Security questions</p>
-                    <ul className="mt-1 list-inside list-decimal text-sm text-ink">
-                      {profile.securityQuestions.map((q, i) => <li key={i}>{q}</li>)}
-                    </ul>
-                    <p className="field-hint">Answers are stored as one-way hashes, so they cannot be viewed by anyone.</p>
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
                   </div>
                 )}
               </Section>
