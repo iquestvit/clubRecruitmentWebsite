@@ -16,9 +16,13 @@ api.interceptors.response.use(
       err.response?.data?.error ||
       err.message ||
       'Something went wrong. Please try again.'
+<<<<<<< HEAD
     const error = new Error(message)
     error.data = err.response?.data // extra fields such as retryAfter
     return Promise.reject(error)
+=======
+    return Promise.reject(new Error(message))
+>>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
   },
 )
 

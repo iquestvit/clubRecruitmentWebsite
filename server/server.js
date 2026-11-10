@@ -17,10 +17,13 @@ import adminRoutes from './routes/admin.routes.js'
 
 const app = express()
 
+<<<<<<< HEAD
 // Behind a proxy (Render, Nginx...) set TRUST_PROXY=1 so req.ip is the real
 // visitor and the per-device admin lockout works.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1)
 
+=======
+>>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
 // --- Core middleware ---
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())

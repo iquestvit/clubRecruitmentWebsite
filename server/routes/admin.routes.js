@@ -10,7 +10,10 @@ import Message from '../models/Message.js'
 import { publicUser } from '../controllers/authController.js'
 import { DOMAIN_KEYS, isDomain, domainLabel } from '../utils/domains.js'
 import { loadStudentData, buildFullProfile } from '../utils/studentData.js'
+<<<<<<< HEAD
 import { decryptAnswer } from '../utils/answerCrypto.js'
+=======
+>>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
 import { buildWorkbook } from '../utils/exportWorkbook.js'
 
 const router = Router()
@@ -57,10 +60,16 @@ router.get('/students/:id/full', async (req, res, next) => {
     const data = await loadStudentData({ studentId: req.params.id })
     const user = data.students[0]
     if (!user) return res.status(404).json({ message: 'Student not found.' })
+<<<<<<< HEAD
     // Answers come from the encrypted copy only; hashes are never sent.
     const withQs = await User.findById(user._id).select('+securityQuestions').lean()
     const profile = buildFullProfile(user, data,
       (withQs?.securityQuestions || []).map((q) => ({ question: q.question, answer: decryptAnswer(q.answerEnc) })))
+=======
+    // Only the question text is read; answer hashes are never sent.
+    const withQs = await User.findById(user._id).select('+securityQuestions').lean()
+    const profile = buildFullProfile(user, data, withQs?.securityQuestions || [])
+>>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
     res.json({ profile })
   } catch (err) { next(err) }
 })
