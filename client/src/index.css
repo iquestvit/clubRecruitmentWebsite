@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-surface-page text-ink font-sans antialiased;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  h1, h2, h3 { @apply font-display; }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-surface;
+  }
+  ::placeholder { @apply text-ink-faint; }
+}
+
+@layer components {
+  /* --- Buttons --- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5
+           text-sm font-semibold transition-all disabled:opacity-50
+           disabled:cursor-not-allowed select-none;
+  }
+  /* Sticker-outline primary: solid red, ink border, hard offset shadow. */
+  .btn-primary {
+    @apply btn bg-brand text-white border-2 border-ink shadow-sticker-sm
+           hover:bg-brand-deep active:translate-x-[2px] active:translate-y-[2px]
+           active:shadow-none motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0;
+  }
+  .btn-secondary {
+    @apply btn bg-surface text-ink border-2 border-ink
+           hover:bg-surface-page active:translate-x-[2px] active:translate-y-[2px]
+           motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0;
+  }
+  .btn-ghost { @apply btn border-2 border-transparent text-ink-soft hover:bg-surface-page; }
+  .btn-danger { @apply btn bg-white text-brand-deep border-2 border-brand hover:bg-brand-soft; }
+  .btn-block { @apply w-full; }
+
+  /* --- Inputs --- */
+  .field-label { @apply block text-sm font-semibold text-ink mb-1.5; }
+  .field {
+    @apply w-full rounded-card border-2 border-line bg-surface px-4 py-2.5 text-[15px]
+           text-ink transition-colors focus:border-ink;
+  }
+  textarea.field { @apply py-3 leading-relaxed; }
+  select.field { @apply pr-10; }
+  .field-hint { @apply mt-1.5 text-xs text-ink-faint; }
+  .field-error { @apply mt-1.5 text-xs font-medium text-brand-deep; }
+
+  /* --- Cards --- */
+  .card { @apply rounded-card border border-line bg-surface; }
+  .card-outline { @apply rounded-card border-2 border-ink bg-surface shadow-sticker; }
+
+  /* --- Badges / chips --- */
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-red { @apply badge bg-brand-soft text-brand-deep; }
+  .badge-gray { @apply badge bg-surface-page text-ink-soft border border-line; }
+  .badge-green { @apply badge bg-emerald-50 text-emerald-700 border border-emerald-200; }
+  .badge-amber { @apply badge bg-amber-50 text-amber-700 border border-amber-200; }
+
+  /* Selectable domain chip */
+  .chip {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-line
+           bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors
+           hover:border-ink;
+  }
+  .chip-on {
+    @apply border-ink bg-brand text-white shadow-sticker-sm;
+  }
+}
