@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react'
-<<<<<<< HEAD
 import { Users, Search, UserPlus, Pencil, Trash2, X, Eye } from 'lucide-react'
 import api from '../../lib/api'
 import Spinner from '../../components/ui/Spinner'
 import StudentDetails from '../../components/admin/StudentDetails'
-=======
-import { Users, Search, UserPlus, Pencil, Trash2, X } from 'lucide-react'
-import api from '../../lib/api'
-import Spinner from '../../components/ui/Spinner'
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 import { PageHeader, SectionPlaceholder } from '../../components/ui/Page'
 
 export default function ManageStudents() {
@@ -17,10 +11,7 @@ export default function ManageStudents() {
   const [q, setQ] = useState('')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(null) // student object
-<<<<<<< HEAD
   const [viewing, setViewing] = useState(null) // student id whose full profile is open
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
   const [error, setError] = useState('')
 
   const load = (query = '') =>
@@ -58,11 +49,8 @@ export default function ManageStudents() {
       {editing && <StudentForm student={editing} onClose={() => setEditing(null)}
         onSaved={(s) => { setStudents((list) => list.map((x) => x.id === s.id ? s : x)); setEditing(null) }} />}
 
-<<<<<<< HEAD
       {viewing && <StudentDetails studentId={viewing} onClose={() => setViewing(null)} />}
 
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
       <form onSubmit={onSearch} className="mb-4 flex gap-2">
         <div className="relative flex-1">
           <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
@@ -82,20 +70,13 @@ export default function ManageStudents() {
           </div>
           <ul className="divide-y divide-line">
             {students.map((s) => (
-<<<<<<< HEAD
               <li key={s.id} className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[1.4fr_1.6fr_0.8fr_0.6fr_7rem] sm:items-center sm:gap-3">
-=======
-              <li key={s.id} className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[1.4fr_1.6fr_0.8fr_0.6fr_auto] sm:items-center sm:gap-3">
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
                 <span className="font-semibold text-ink">{s.name}</span>
                 <span className="break-all text-sm text-ink-soft">{s.email}</span>
                 <span className="text-sm text-ink-soft">{s.branch || '-'}</span>
                 <span className="text-sm text-ink-soft">{s.year || '-'}</span>
                 <span className="mt-2 flex gap-1 sm:mt-0 sm:justify-end">
-<<<<<<< HEAD
                   <button onClick={() => setViewing(s.id)} className="btn-ghost px-2.5 py-1.5" aria-label="View full details" title="View full details"><Eye size={15} /></button>
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
                   <button onClick={() => { setEditing(s); setAdding(false) }} className="btn-ghost px-2.5 py-1.5" aria-label="Edit"><Pencil size={15} /></button>
                   <button onClick={() => remove(s.id)} className="btn-ghost px-2.5 py-1.5 text-brand-deep" aria-label="Delete"><Trash2 size={15} /></button>
                 </span>

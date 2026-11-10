@@ -1,9 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-<<<<<<< HEAD
 import { Eye, EyeOff } from 'lucide-react'
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/layout/AuthLayout'
 
@@ -14,10 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-<<<<<<< HEAD
   const [showPassword, setShowPassword] = useState(false)
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 
   async function submit(e) {
     e.preventDefault()
@@ -51,7 +45,6 @@ export default function Login() {
             <label className="field-label mb-0">Password</label>
             <Link to="/forgot-password" className="text-xs font-semibold text-brand-deep">Forgot password?</Link>
           </div>
-<<<<<<< HEAD
           <div className="relative mt-1.5">
             <input type={showPassword ? 'text' : 'password'} className="field pr-12" value={password}
               onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
@@ -61,10 +54,6 @@ export default function Login() {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-=======
-          <input type="password" className="field mt-1.5" value={password}
-            onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
         </div>
         <button type="submit" disabled={busy} className="btn-primary btn-block py-3 text-base">
           {busy ? 'Logging in…' : 'Log in'}

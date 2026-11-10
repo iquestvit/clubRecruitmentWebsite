@@ -1,8 +1,4 @@
 import { Router } from 'express'
-<<<<<<< HEAD
-=======
-import * as XLSX from 'xlsx'
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 import { protect, adminOnly } from '../middleware/auth.js'
 import User from '../models/User.js'
 import RecruitmentApplication from '../models/RecruitmentApplication.js'
@@ -13,11 +9,8 @@ import Notification from '../models/Notification.js'
 import Message from '../models/Message.js'
 import { publicUser } from '../controllers/authController.js'
 import { DOMAIN_KEYS, isDomain, domainLabel } from '../utils/domains.js'
-<<<<<<< HEAD
 import { loadStudentData, buildFullProfile } from '../utils/studentData.js'
 import { buildWorkbook } from '../utils/exportWorkbook.js'
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 
 const router = Router()
 router.use(protect, adminOnly) // every admin route gated server-side
@@ -56,7 +49,6 @@ router.get('/students', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
-<<<<<<< HEAD
 // Complete profile of one student: every stored field (secrets stripped).
 router.get('/students/:id/full', async (req, res, next) => {
   try {
@@ -71,8 +63,6 @@ router.get('/students/:id/full', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
-=======
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
 // Add a student manually.
 router.post('/students', async (req, res, next) => {
   try {
@@ -282,7 +272,6 @@ router.delete('/messages/:id', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
-<<<<<<< HEAD
 // ============ EXCEL EXPORT (real .xlsx, read straight from MongoDB) ============
 router.get('/export', async (req, res, next) => {
   try {
@@ -290,75 +279,6 @@ router.get('/export', async (req, res, next) => {
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     res.setHeader('Content-Disposition', `attachment; filename="innovators-quest-${new Date().toISOString().slice(0, 10)}.xlsx"`)
     res.send(Buffer.from(buf))
-=======
-// ============ EXCEL EXPORT (real .xlsx) ============
-router.get('/export', async (req, res, next) => {
-  try {
-    const [students, applications, submissions, results] = await Promise.all([
-      User.find({ role: 'student' }).sort({ createdAt: 1 }).lean(),
-      RecruitmentApplication.find().lean(),
-      Submission.find().populate('student', 'name email').populate('task', 'title domain').lean(),
-      Result.find().lean(),
-    ])
-    const appByStudent = new Map(applications.map((a) => [String(a.student), a]))
-    const resultByStudent = new Map(results.map((r) => [String(r.student), r]))
-
-    // Sheet 1: candidates + their application
-    const candidateRows = students.map((s) => {
-      const app = appByStudent.get(String(s._id))
-      const result = resultByStudent.get(String(s._id))
-      return {
-        'Full name': s.name,
-        'VIT email': s.email,
-        'Personal email': s.personalEmail || '',
-        Phone: s.phone || '',
-        WhatsApp: s.whatsapp || '',
-        Instagram: s.instagram || '',
-        Year: s.year || '',
-        Semester: s.semester || '',
-        Branch: s.branch || '',
-        CGPA: s.cgpa ? `${s.cgpa}${s.cgpaIsSem1 ? ' (Sem 1)' : ''}` : '',
-        Interests: (s.interests || []).map(domainLabel).join(', '),
-        'Class 10': app?.class10 || '',
-        'Class 12': app?.class12 || '',
-        Skills: app?.skills || '',
-        Projects: (app?.projects || []).map((p) => (p.title ? `${p.title}: ${p.link}` : p.link)).join(' | '),
-        'Core domain': app ? domainLabel(app.coreDomain) : '',
-        'Test domains': (app?.testDomains || []).map(domainLabel).join(', '),
-        Status: app?.status || 'not applied',
-        Result: result?.published ? result.outcome : '',
-        Registered: new Date(s.createdAt).toISOString().slice(0, 10),
-      }
-    })
-
-    // Sheet 2: every submission (sorted by domain)
-    const submissionRows = submissions
-      .sort((a, b) => String(a.domain).localeCompare(String(b.domain)))
-      .map((sub) => ({
-        Domain: domainLabel(sub.domain),
-        Task: sub.task?.title || '',
-        Candidate: sub.student?.name || '',
-        'VIT email': sub.student?.email || '',
-        Link: sub.link,
-        Explanation: sub.note || '',
-        Score: sub.score ?? '',
-        Feedback: sub.feedback || '',
-        Status: sub.status,
-        'Submitted at': new Date(sub.createdAt).toISOString().slice(0, 16).replace('T', ' '),
-      }))
-
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(candidateRows), 'Candidates')
-    XLSX.utils.book_append_sheet(
-      wb,
-      XLSX.utils.json_to_sheet(submissionRows.length ? submissionRows : [{ Note: 'No submissions yet' }]),
-      'Submissions',
-    )
-    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-    res.setHeader('Content-Disposition', `attachment; filename="innovators-quest-${new Date().toISOString().slice(0, 10)}.xlsx"`)
-    res.send(buf)
->>>>>>> b4579973fd31eedb4c204dd72677d5114a638118
   } catch (err) { next(err) }
 })
 
