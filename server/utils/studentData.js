@@ -9,11 +9,7 @@ import Result from '../models/Result.js'
 import { DOMAINS, domainLabel } from './domains.js'
 
 // Never leaves the server, in any response or export.
-<<<<<<< HEAD
 const SECRET_KEYS = new Set(['password', 'securityQuestions', 'answerHash', 'answerEnc', 'answer', '__v'])
-=======
-const SECRET_KEYS = new Set(['password', 'securityQuestions', 'answerHash', 'answer', '__v'])
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
 
 // Keys whose values are domain keys (shown as "Electrical & Electronics").
 const DOMAIN_VALUE_KEYS = new Set(['interests', 'coreDomain', 'testDomains', 'domain'])
@@ -136,13 +132,8 @@ export function buildFullProfile(user, { appBy, resultBy, subsBy, taskById }, se
     id,
     name: user.name,
     personal: describeObject(user, { order: USER_ORDER, labels: LABELS, skip: USER_EXTRA_AS_ADDITIONAL }),
-<<<<<<< HEAD
     // Admin-only view: question + decrypted answer (null if not stored).
     securityQuestions: securityQuestions.map((q) => ({ question: q.question, answer: q.answer ?? null })),
-=======
-    // Only the question text is shown. Answers are stored as one-way hashes.
-    securityQuestions: securityQuestions.map((q) => q.question),
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
     recruitment: {
       applied: !!app,
       application: app

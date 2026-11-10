@@ -32,15 +32,12 @@ export function AuthProvider({ children }) {
     return res.data.user
   }, [])
 
-<<<<<<< HEAD
   const adminLogin = useCallback(async (payload) => {
     const res = await api.post('/api/auth/admin-login', payload)
     setUser(res.data.user)
     return res.data.user
   }, [])
 
-=======
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
   const register = useCallback(async (payload) => {
     const res = await api.post('/api/auth/register', payload)
     setUser(res.data.user)
@@ -55,11 +52,7 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-<<<<<<< HEAD
   const value = { user, loading, login, adminLogin, register, logout, setUser }
-=======
-  const value = { user, loading, login, register, logout, setUser }
->>>>>>> 04e7ab0933fae41fac135cf3ed94c589352582d2
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
