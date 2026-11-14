@@ -1,6 +1,12 @@
 
 import { Link } from 'react-router-dom'
-import { UserPlus, LogIn, ShieldCheck, ArrowRight } from 'lucide-react'
+import {
+  UserPlus,
+  LogIn,
+  ShieldCheck,
+  ArrowRight,
+} from 'lucide-react'
+
 import Logo from '../components/ui/Logo'
 import { DOMAINS } from '../lib/domains'
 
@@ -8,17 +14,17 @@ const STEPS = [
   {
     n: 1,
     title: 'Register',
-    body: 'Create your account with your VIT email and set two security questions.'
+    body: 'Create your account with your VIT email and set two security questions.',
   },
   {
     n: 2,
     title: 'Apply & take the test',
-    body: 'Fill the short application, pick your domains, and submit your task links.'
+    body: 'Fill the short application, pick your domains, and submit your task links.',
   },
   {
     n: 3,
     title: 'Get your result',
-    body: 'Track notices and see your selection outcome right in your dashboard.'
+    body: 'Track notices and see your selection outcome right in your dashboard.',
   },
 ]
 
@@ -26,7 +32,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-surface-page">
 
-      {/* Header */}
+      {/* HEADER */}
       <header className="mx-auto flex max-w-content items-center justify-between px-4 py-4 sm:px-6">
         <Logo />
 
@@ -41,99 +47,171 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* HERO SECTION */}
       <section className="mx-auto max-w-content px-4 pt-4 sm:px-6 sm:pt-6">
-        <div className="relative overflow-hidden rounded-[28px] border-2 border-ink bg-ink px-6 py-14 shadow-sticker sm:px-14 sm:py-20">
 
-          <div className="relative max-w-3xl">
+        <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#191211] px-6 py-12 shadow-sticker sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+
+          {/* Decorative top accent */}
+          <div className="absolute right-0 top-0 h-1 w-1/3 bg-gradient-to-l from-[#FFC21F] via-[#FC073E] to-transparent opacity-80" />
+
+          <div className="relative max-w-5xl">
 
             {/* Recruitment Badge */}
-<span className="inline-flex items-center rounded-full border-2 border-brand bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-[3px_3px_0_#FFC21F]">
-  Recruitment 2026 · NOW OPEN
-</span>
+            <div className="mb-9 flex flex-wrap items-center gap-4">
 
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FC073E] bg-[#FC073E] px-5 py-2.5 text-sm font-bold text-white shadow-[3px_4px_0_#FFC21F]">
+
+                <span className="h-2 w-2 rounded-full bg-[#FFC21F]" />
+
+                RECRUITMENT 2026
+
+                <span className="text-white/50">/</span>
+
+                NOW OPEN
+
+              </span>
+
+              <span className="hidden text-xs font-semibold tracking-[0.2em] text-white/35 sm:block">
+                INNOVATORS QUEST · VIT VELLORE
+              </span>
+
+            </div>
+
+            {/* Main Heading */}
+            <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.045em] text-white sm:text-6xl lg:text-[76px]">
+
               Join the club that turns{' '}
-              <span className="text-spark">ideas</span> into things that{' '}
-              <span className="relative whitespace-nowrap">
+
+              <span className="text-[#FFC21F]">
+                ideas
+              </span>
+
+              <br className="hidden sm:block" />
+
+              {' '}into things that{' '}
+
+              <span className="relative inline-block whitespace-nowrap">
+
                 work.
+
                 <svg
-                  viewBox="0 0 240 24"
+                  viewBox="0 0 220 18"
                   preserveAspectRatio="none"
-                  className="absolute -bottom-2 left-0 h-3 w-full"
+                  className="absolute -bottom-3 left-0 h-3 w-full"
                   aria-hidden="true"
                 >
                   <path
-                    d="M4 15 C 60 6, 130 6, 236 12"
+                    d="M4 11 Q110 1 216 10"
                     stroke="#FC073E"
                     strokeWidth="6"
                     strokeLinecap="round"
                     fill="none"
                   />
                 </svg>
+
               </span>
+
             </h1>
 
-            <p className="mt-7 max-w-xl text-base text-white/70 sm:text-lg">
+            {/* Description */}
+            <p className="mt-9 max-w-2xl text-base leading-8 text-[#BDB5B1] sm:text-lg">
+
               Register, apply to a domain, take the task-based test, and track your
-              result - all in one place. Junior Core recruitment is live.
+              result — all in one place. Junior Core recruitment is live.
+
             </p>
 
-            {/* Action Buttons */}
-            <div className="mt-9 flex flex-wrap gap-3">
+            {/* ACTION BUTTONS */}
+            <div className="mt-10 flex flex-wrap items-center gap-4">
 
+              {/* Register */}
               <Link
                 to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 text-base font-semibold text-white shadow-[3px_3px_0_#FFC21F] transition-all hover:bg-brand-deep active:translate-x-[3px] active:translate-y-[3px] active:shadow-none motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#FC073E] px-7 py-4 text-base font-bold text-white shadow-[3px_4px_0_#FFC21F] transition-all duration-200 hover:-translate-y-1 hover:shadow-[3px_7px_0_#FFC21F] active:translate-y-1 active:shadow-none"
               >
-                <UserPlus size={18} />
+                <UserPlus size={19} />
+
                 Register
+
+                <ArrowRight
+                  size={17}
+                  className="transition-transform group-hover:translate-x-1"
+                />
               </Link>
 
+              {/* Student Login */}
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-base font-semibold text-ink shadow-[3px_3px_0_#FC073E] transition-all hover:bg-white/90 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none motion-reduce:active:translate-x-0 motion-reduce:active:translate-y-0"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-4 text-base font-bold text-[#191211] shadow-[3px_4px_0_#FC073E] transition-all duration-200 hover:-translate-y-1 hover:shadow-[3px_7px_0_#FC073E]"
               >
-                <LogIn size={18} />
+                <LogIn size={19} />
+
                 Student login
               </Link>
 
+              {/* Admin */}
               <Link
                 to="/admin/login"
-                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/30 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-4 text-base font-semibold text-white transition-all duration-200 hover:border-[#FFC21F] hover:text-[#FFC21F]"
               >
-                <ShieldCheck size={18} />
+                <ShieldCheck size={19} />
+
                 Admin
               </Link>
 
+              {/* How it works */}
               <a
                 href="#how"
-                className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-base font-semibold text-white/70 transition-colors hover:text-white"
+                className="group inline-flex items-center gap-2 px-3 py-3 text-sm font-semibold text-white/60 transition-colors hover:text-white sm:text-base"
               >
                 How it works
-                <ArrowRight size={17} />
+
+                <ArrowRight
+                  size={18}
+                  className="transition-transform group-hover:translate-x-1"
+                />
               </a>
 
             </div>
 
-            <p className="mt-8 text-sm font-medium text-white/45">
-              6 domains · task-based test · submit via GitHub or Drive
-            </p>
+            {/* Bottom Information */}
+            <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/10 pt-6 text-sm font-medium text-white/45">
+
+              <span>
+                01 <span className="ml-1">6 Domains</span>
+              </span>
+
+              <span className="hidden text-white/20 sm:inline">/</span>
+
+              <span>
+                02 <span className="ml-1">Task-based test</span>
+              </span>
+
+              <span className="hidden text-white/20 sm:inline">/</span>
+
+              <span>
+                03 <span className="ml-1">GitHub or Drive submission</span>
+              </span>
+
+            </div>
 
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
+      {/* HOW IT WORKS */}
       <section
         id="how"
         className="mx-auto max-w-content px-4 py-14 sm:px-6"
       >
+
         <h2 className="text-center font-display text-2xl font-bold text-ink sm:text-3xl">
           How recruitment works
         </h2>
 
         <ol className="mt-9 grid gap-4 sm:grid-cols-3">
+
           {STEPS.map((s) => (
             <li key={s.n} className="card p-6">
 
@@ -151,11 +229,13 @@ export default function Landing() {
 
             </li>
           ))}
+
         </ol>
       </section>
 
-      {/* Domains */}
+      {/* DOMAINS */}
       <section className="mx-auto max-w-content px-4 pb-16 sm:px-6">
+
         <div className="card-outline p-6 sm:p-8">
 
           <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
@@ -168,6 +248,7 @@ export default function Landing() {
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2.5">
+
             {DOMAINS.map((d, i) => (
               <span
                 key={d.key}
@@ -180,12 +261,13 @@ export default function Landing() {
                 {d.label}
               </span>
             ))}
+
           </div>
 
         </div>
       </section>
 
-      {/* Footer */}
+      {/* FOOTER */}
       <footer className="border-t border-line py-8 text-center text-sm text-ink-faint">
         Innovators Quest · Recruitment Portal
       </footer>
