@@ -48,9 +48,9 @@ export default function Landing() {
           <div className="relative max-w-3xl">
 
             {/* Recruitment Badge */}
-            <span className="inline-flex items-center rounded-full border border-spark/40 bg-spark/10 px-4 py-2 text-sm font-semibold text-spark">
-              Recruitment 2026 - now open
-            </span>
+<span className="inline-flex items-center rounded-full border-2 border-brand bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-[3px_3px_0_#FFC21F]">
+  Recruitment 2026 · NOW OPEN
+</span>
 
             <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
               Join the club that turns{' '}
