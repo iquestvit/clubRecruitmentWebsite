@@ -49,8 +49,7 @@ export default function Landing() {
           <RayBurst className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 opacity-30" />
 
           <div className="relative max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white">
-              <Sparkles size={13} /> Recruitment 2026 - now open
+             Recruitment 2026 - now open
             </span>
 
             <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
