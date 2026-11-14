@@ -41,12 +41,7 @@ export default function Landing() {
       {/* Hero - a bold dark focal block so the page has weight and energy */}
       <section className="mx-auto max-w-content px-4 pt-4 sm:px-6 sm:pt-6">
         <div className="relative overflow-hidden rounded-[28px] border-2 border-ink bg-ink px-6 py-14 shadow-sticker sm:px-14 sm:py-20">
-          {/* dotted texture */}
-          <div className="pointer-events-none absolute inset-0 opacity-[0.35]"
-            style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.10) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-          {/* spark bursts */}
-          <RayBurst className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 opacity-90" />
-          <RayBurst className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 opacity-30" />
+          
 
           <div className="relative max-w-3xl">
              Recruitment 2026 - now open
