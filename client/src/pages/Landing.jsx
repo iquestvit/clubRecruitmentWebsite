@@ -117,7 +117,7 @@ export default function Landing() {
             </div>
 
             <p className="mt-8 text-sm font-medium text-white/45">
-              6 domains · task-based test · submit via GitHub or Drive
+              4 domains · task-based test · submit via GitHub or Drive
             </p>
 
           </div>
