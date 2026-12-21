@@ -1,10 +1,12 @@
 import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 
-// Verifies the JWT from the HTTP-only cookie and attaches req.user.
+// Verifies the JWT from the Authorization header or HTTP-only cookie and attaches req.user.
 export async function protect(req, res, next) {
   try {
-    const token = req.cookies?.token
+    const authHeader = req.headers?.authorization || ''
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+    const token = bearer || req.cookies?.token
     if (!token) return res.status(401).json({ message: 'Not authenticated.' })
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const user = await User.findById(decoded.id)

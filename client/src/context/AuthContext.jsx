@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import api from '../lib/api'
+import api, { setAuthToken, setUnauthorizedHandler } from '../lib/api'
 
 const AuthContext = createContext(null)
 
@@ -7,7 +7,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true) // true while restoring session
 
-  // On first load, ask the server who we are (cookie-based).
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null))
+    return () => setUnauthorizedHandler(null)
+  }, [])
+
+  // On first load, ask the server who we are (cookie or Bearer token).
   useEffect(() => {
     let active = true
     api
@@ -17,7 +22,10 @@ export function AuthProvider({ children }) {
         if (active) setUser(u && typeof u === 'object' && u.role ? u : null)
       })
       .catch(() => {
-        if (active) setUser(null)
+        if (active) {
+          setAuthToken(null)
+          setUser(null)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -29,18 +37,21 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const res = await api.post('/api/auth/login', { email, password })
+    if (res.data?.token) setAuthToken(res.data.token)
     setUser(res.data.user)
     return res.data.user
   }, [])
 
   const adminLogin = useCallback(async (payload) => {
     const res = await api.post('/api/auth/admin-login', payload)
+    if (res.data?.token) setAuthToken(res.data.token)
     setUser(res.data.user)
     return res.data.user
   }, [])
 
   const register = useCallback(async (payload) => {
     const res = await api.post('/api/auth/register', payload)
+    if (res.data?.token) setAuthToken(res.data.token)
     setUser(res.data.user)
     return res.data.user
   }, [])
@@ -49,6 +60,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/api/auth/logout')
     } finally {
+      setAuthToken(null)
       setUser(null)
     }
   }, [])

@@ -95,8 +95,9 @@ export async function register(req, res, next) {
       securityQuestions: hashedQuestions,
     })
 
-    setAuthCookie(res, signToken(user._id))
-    res.status(201).json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.status(201).json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
@@ -118,8 +119,9 @@ export async function login(req, res, next) {
     if (user.role === 'admin') {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
-    setAuthCookie(res, signToken(user._id))
-    res.json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
@@ -155,8 +157,9 @@ export async function adminLogin(req, res, next) {
       return fail('Invalid email or password.')
     }
     clearFailures(req.ip)
-    setAuthCookie(res, signToken(user._id))
-    res.json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
