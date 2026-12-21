@@ -14,12 +14,19 @@ const OUTCOME = {
 export default function Result() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  function load() {
+    setLoading(true)
+    setError('')
+    api.get('/api/recruitment/result')
+      .then((res) => setResult(res.data?.result || null))
+      .catch((err) => setError(err.message || 'Could not load your result.'))
+      .finally(() => setLoading(false))
+  }
 
   useEffect(() => {
-    api.get('/api/recruitment/result')
-      .then((res) => setResult(res.data.result))
-      .catch(() => setResult(null))
-      .finally(() => setLoading(false))
+    load()
   }, [])
 
   if (loading) return <Spinner full />
@@ -27,7 +34,13 @@ export default function Result() {
   return (
     <div>
       <PageHeader title="Your result" description="Your recruitment outcome will appear here once published." />
-      {!result ? (
+      {error ? (
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load your result</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{error}</p>
+          <button onClick={load} className="btn-primary mt-5">Retry</button>
+        </div>
+      ) : !result ? (
         <SectionPlaceholder icon={Trophy} title="No result yet"
           description="Results are published after the recruitment team reviews submissions. Check back soon." />
       ) : (

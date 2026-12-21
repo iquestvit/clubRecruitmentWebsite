@@ -12,11 +12,13 @@ export default function Submissions() {
   const [error, setError] = useState('')
   const [exporting, setExporting] = useState(false)
 
-  const load = (domain = '') =>
-    api.get('/api/admin/submissions', { params: domain ? { domain } : {} })
+  const load = (domain = '') => {
+    setError('')
+    return api.get('/api/admin/submissions', { params: domain ? { domain } : {} })
       .then((res) => setSubmissions(res.data.submissions || []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
+  }
 
   useEffect(() => { load() }, [])
 
@@ -35,7 +37,14 @@ export default function Submissions() {
       document.body.appendChild(a); a.click(); a.remove()
       URL.revokeObjectURL(url)
     } catch (err) {
-      setError('Could not export. ' + err.message)
+      let msg = err.message
+      if (err.data instanceof Blob) {
+        try {
+          const parsed = JSON.parse(await err.data.text())
+          if (parsed?.message) msg = parsed.message
+        } catch { /* ignore non-JSON blob */ }
+      }
+      setError('Could not export. ' + msg)
     } finally { setExporting(false) }
   }
 
@@ -87,14 +96,17 @@ function SubmissionCard({ submission, onScored }) {
   const [feedback, setFeedback] = useState(submission.feedback || '')
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [error, setError] = useState('')
 
   async function save() {
-    setBusy(true); setSaved(false)
+    setBusy(true); setSaved(false); setError('')
     try {
       const res = await api.patch(`/api/admin/submissions/${submission._id}`, { score, feedback })
       onScored(res.data.submission)
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
+    } catch (err) {
+      setError(err.message)
     } finally { setBusy(false) }
   }
 
@@ -114,6 +126,7 @@ function SubmissionCard({ submission, onScored }) {
         <ExternalLink size={14} /> {submission.link}
       </a>
       {submission.note && <p className="mt-2 whitespace-pre-wrap rounded-card bg-surface-page p-3 text-sm text-ink-soft">{submission.note}</p>}
+      {error && <p className="field-error mt-3">{error}</p>}
 
       <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-[120px_1fr_auto] sm:items-end">
         <div>

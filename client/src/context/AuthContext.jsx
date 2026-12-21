@@ -13,7 +13,8 @@ export function AuthProvider({ children }) {
     api
       .get('/api/students/profile')
       .then((res) => {
-        if (active) setUser(res.data.user || res.data)
+        const u = res.data?.user
+        if (active) setUser(u && typeof u === 'object' && u.role ? u : null)
       })
       .catch(() => {
         if (active) setUser(null)

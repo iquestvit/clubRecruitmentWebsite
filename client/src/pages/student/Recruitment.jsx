@@ -9,23 +9,43 @@ export default function Recruitment() {
   const [loading, setLoading] = useState(true)
   const [application, setApplication] = useState(null)
   const [submissions, setSubmissions] = useState([])
-  const [phase, setPhase] = useState('loading') // intro | form | select | test
+  const [phase, setPhase] = useState('loading') // loading | error | intro | form | select | test
+  const [loadError, setLoadError] = useState('')
 
   async function refresh() {
-    const [appRes, subRes] = await Promise.all([
-      api.get('/api/recruitment/application'),
-      api.get('/api/recruitment/submissions').catch(() => ({ data: { submissions: [] } })),
-    ])
+    const appRes = await api.get('/api/recruitment/application')
+    if (!appRes?.data || typeof appRes.data !== 'object' || !('application' in appRes.data)) {
+      throw new Error('Could not load your application status. Please try again.')
+    }
     const app = appRes.data.application
+    let subs = []
+    if (app?.testDomains?.length) {
+      const subRes = await api.get('/api/recruitment/submissions').catch(() => ({ data: { submissions: [] } }))
+      subs = subRes.data?.submissions || []
+    }
     setApplication(app)
-    setSubmissions(subRes.data.submissions || [])
+    setSubmissions(subs)
+    setLoadError('')
     if (!app) setPhase('intro')
     else if (!app.testDomains?.length) setPhase('select')
     else setPhase('test')
   }
 
+  async function load() {
+    setLoading(true)
+    setLoadError('')
+    try {
+      await refresh()
+    } catch (err) {
+      setLoadError(err.message || 'Could not load your application status. Please try again.')
+      setPhase('error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
-    refresh().finally(() => setLoading(false))
+    load()
   }, [])
 
   if (loading) return <Spinner full />
@@ -34,6 +54,13 @@ export default function Recruitment() {
     <div>
       <PageHeader title="Core (Junior Core) recruitment"
         description="Apply, choose your domains, and submit your tasks." />
+      {phase === 'error' && (
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load your application</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{loadError}</p>
+          <button onClick={load} className="btn-primary mt-5">Retry</button>
+        </div>
+      )}
       {phase === 'intro' && <Intro onStart={() => setPhase('form')} />}
       {phase === 'form' && <ApplicationForm onDone={refresh} />}
       {phase === 'select' && (
@@ -204,11 +231,21 @@ function DomainSelect({ application, onDone }) {
 
 function TestPhase({ application, submissions, onChangeDomains, onSubmitted }) {
   const [tasks, setTasks] = useState(null)
+  const [error, setError] = useState('')
+
+  function loadTasks() {
+    setTasks(null)
+    setError('')
+    api.get('/api/recruitment/tasks')
+      .then((res) => setTasks(res.data?.tasks || []))
+      .catch((err) => {
+        setError(err.message || 'Could not load tasks. Please try again.')
+        setTasks([])
+      })
+  }
 
   useEffect(() => {
-    api.get('/api/recruitment/tasks')
-      .then((res) => setTasks(res.data.tasks || []))
-      .catch(() => setTasks([]))
+    loadTasks()
   }, [])
 
   const subByTask = Object.fromEntries(submissions.map((s) => [String(s.task?._id || s.task), s]))
@@ -221,7 +258,13 @@ function TestPhase({ application, submissions, onChangeDomains, onSubmitted }) {
         <button onClick={onChangeDomains} className="btn-ghost ml-auto text-xs">Change domains</button>
       </div>
 
-      {tasks === null ? <Spinner full /> : tasks.length === 0 ? (
+      {tasks === null ? <Spinner full /> : error ? (
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load tasks</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{error}</p>
+          <button onClick={loadTasks} className="btn-primary mt-5">Retry</button>
+        </div>
+      ) : tasks.length === 0 ? (
         <div className="card p-6 text-center">
           <p className="text-base font-medium text-ink">No tasks published yet</p>
           <p className="mt-1.5 text-sm text-ink-soft">
@@ -246,11 +289,26 @@ function TaskCard({ task, submission, onSubmitted }) {
   const [error, setError] = useState('')
   const [open, setOpen] = useState(!submission)
 
+  function openEditor() {
+    setLink(submission?.link || '')
+    setNote(submission?.note || '')
+    setError('')
+    setOpen(true)
+  }
+
+  function closeEditor() {
+    setLink(submission?.link || '')
+    setNote(submission?.note || '')
+    setError('')
+    setOpen(false)
+  }
+
   async function submit(e) {
     e.preventDefault()
+    if (!link.trim()) return setError('Enter your submission link.')
     setError(''); setBusy(true)
     try {
-      await api.post('/api/recruitment/submissions', { taskId: task._id, link, note })
+      await api.post('/api/recruitment/submissions', { taskId: task._id, link: link.trim(), note })
       await onSubmitted()
       setOpen(false)
     } catch (err) {
@@ -281,7 +339,7 @@ function TaskCard({ task, submission, onSubmitted }) {
             <ExternalLink size={14} /> {submission.link}
           </a>
           {submission.note && <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">{submission.note}</p>}
-          <button onClick={() => setOpen(true)} className="btn-ghost mt-2 text-xs">Edit submission</button>
+          <button onClick={openEditor} className="btn-ghost mt-2 text-xs">Edit submission</button>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-4 space-y-3 border-t border-line pt-4">
@@ -300,7 +358,7 @@ function TaskCard({ task, submission, onSubmitted }) {
             <button type="submit" disabled={busy} className="btn-primary">
               {busy ? 'Submitting…' : submission ? 'Update' : 'Submit'}
             </button>
-            {submission && <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Cancel</button>}
+            {submission && <button type="button" onClick={closeEditor} className="btn-ghost">Cancel</button>}
           </div>
         </form>
       )}

@@ -3,20 +3,28 @@ import { Trophy } from 'lucide-react'
 import api from '../../lib/api'
 import Spinner from '../../components/ui/Spinner'
 import { PageHeader, SectionPlaceholder } from '../../components/ui/Page'
-import { DOMAINS, domainLabel } from '../../lib/domains'
+import { DOMAINS } from '../../lib/domains'
 
 export default function Results() {
   const [students, setStudents] = useState([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
   const [resultMap, setResultMap] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const PAGE_SIZE = 200
+
+  function load(targetPage = 1) {
+    setLoading(true)
+    setError('')
     Promise.all([
-      api.get('/api/admin/students', { params: { limit: 200 } }),
+      api.get('/api/admin/students', { params: { page: targetPage, limit: PAGE_SIZE } }),
       api.get('/api/admin/results'),
     ]).then(([sRes, rRes]) => {
       setStudents(sRes.data.students || [])
+      setTotal(sRes.data.total ?? (sRes.data.students || []).length)
+      setPage(sRes.data.page || targetPage)
       const map = {}
       for (const r of rRes.data.results || []) {
         const id = r.student?._id || r.student
@@ -24,7 +32,13 @@ export default function Results() {
       }
       setResultMap(map)
     }).catch((err) => setError(err.message)).finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    load(1)
   }, [])
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   if (loading) return <Spinner full />
 
@@ -40,6 +54,15 @@ export default function Results() {
             <ResultRow key={s.id} student={s} existing={resultMap[String(s.id)]}
               onSaved={(r) => setResultMap((m) => ({ ...m, [String(s.id)]: r }))} />
           ))}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-2 text-sm text-ink-soft">
+              <span>Page {page} of {totalPages} ({total} total students)</span>
+              <div className="flex gap-2">
+                <button type="button" disabled={page <= 1} onClick={() => load(page - 1)} className="btn-secondary px-3 py-1.5 text-xs">Previous</button>
+                <button type="button" disabled={page >= totalPages} onClick={() => load(page + 1)} className="btn-secondary px-3 py-1.5 text-xs">Next</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

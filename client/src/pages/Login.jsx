@@ -16,9 +16,11 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault()
     setError('')
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail || !password) return setError('Enter your email and password.')
     setBusy(true)
     try {
-      const user = await login(email, password)
+      const user = await login(trimmedEmail, password)
       navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true })
     } catch (err) {
       setError(err.message)

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import mongoose from 'mongoose'
 import { protect, adminOnly } from '../middleware/auth.js'
 import User from '../models/User.js'
 import RecruitmentApplication from '../models/RecruitmentApplication.js'
@@ -15,6 +16,10 @@ import { buildWorkbook } from '../utils/exportWorkbook.js'
 
 const router = Router()
 router.use(protect, adminOnly) // every admin route gated server-side
+
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim())
+const cleanEmail = (s) => String(s || '').trim().toLowerCase()
 
 // --- Dashboard counts ---
 router.get('/overview', async (req, res, next) => {
@@ -33,20 +38,24 @@ router.get('/overview', async (req, res, next) => {
 router.get('/students', async (req, res, next) => {
   try {
     const { q = '', page = 1, limit = 50 } = req.query
+    const safePage = Math.max(1, parseInt(page, 10) || 1)
+    const safeLimit = Math.min(500, Math.max(1, parseInt(limit, 10) || 50))
     const filter = { role: 'student' }
-    if (q) {
+    const trimmedQ = String(q || '').trim()
+    if (trimmedQ) {
+      const rx = escapeRegex(trimmedQ)
       filter.$or = [
-        { name: { $regex: q, $options: 'i' } },
-        { email: { $regex: q, $options: 'i' } },
-        { branch: { $regex: q, $options: 'i' } },
+        { name: { $regex: rx, $options: 'i' } },
+        { email: { $regex: rx, $options: 'i' } },
+        { branch: { $regex: rx, $options: 'i' } },
       ]
     }
-    const skip = (Number(page) - 1) * Number(limit)
+    const skip = (safePage - 1) * safeLimit
     const [items, total] = await Promise.all([
-      User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+      User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(safeLimit),
       User.countDocuments(filter),
     ])
-    res.json({ students: items.map(publicUser), total, page: Number(page), limit: Number(limit) })
+    res.json({ students: items.map(publicUser), total, page: safePage, limit: safeLimit })
   } catch (err) { next(err) }
 })
 
@@ -69,14 +78,19 @@ router.get('/students/:id/full', async (req, res, next) => {
 router.post('/students', async (req, res, next) => {
   try {
     const { name, email, password, branch, year, phone } = req.body
-    if (!name?.trim() || !email?.trim() || !password || String(password).length < 8) {
+    const normalizedEmail = cleanEmail(email)
+    const normalizedName = String(name || '').trim()
+    if (!normalizedName || !normalizedEmail || typeof password !== 'string' || password.length < 8) {
       return res.status(400).json({ message: 'Name, email, and an 8+ char password are required.' })
     }
-    const exists = await User.findOne({ email: email.toLowerCase() })
+    if (!isEmail(normalizedEmail)) {
+      return res.status(400).json({ message: 'Enter a valid email address.' })
+    }
+    const exists = await User.findOne({ email: normalizedEmail })
     if (exists) return res.status(409).json({ message: 'That email is already registered.' })
     const user = await User.create({
-      name: name.trim(), email: email.toLowerCase(), password, role: 'student',
-      branch: branch || '', year: year || '', phone: phone || '',
+      name: normalizedName, email: normalizedEmail, password, role: 'student',
+      branch: String(branch || '').trim(), year: String(year || '').trim(), phone: String(phone || '').trim(),
       securityQuestions: [],
     })
     res.status(201).json({ student: publicUser(user) })
@@ -86,20 +100,25 @@ router.post('/students', async (req, res, next) => {
 // Update a student's details / credentials (email, name, password).
 router.patch('/students/:id', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Student not found.' })
     const { name, email, password, branch, year, phone } = req.body
     const user = await User.findById(req.params.id).select('+password')
     if (!user || user.role !== 'student') return res.status(404).json({ message: 'Student not found.' })
-    if (email && email.toLowerCase() !== user.email) {
-      const clash = await User.findOne({ email: email.toLowerCase() })
-      if (clash) return res.status(409).json({ message: 'That email is already in use.' })
-      user.email = email.toLowerCase()
+    if (email !== undefined) {
+      const normalizedEmail = cleanEmail(email)
+      if (!isEmail(normalizedEmail)) return res.status(400).json({ message: 'Enter a valid email address.' })
+      if (normalizedEmail !== user.email) {
+        const clash = await User.findOne({ email: normalizedEmail })
+        if (clash) return res.status(409).json({ message: 'That email is already in use.' })
+        user.email = normalizedEmail
+      }
     }
-    if (name?.trim()) user.name = name.trim()
-    if (branch !== undefined) user.branch = branch
-    if (year !== undefined) user.year = year
-    if (phone !== undefined) user.phone = phone
+    if (name !== undefined && String(name).trim()) user.name = String(name).trim()
+    if (branch !== undefined) user.branch = String(branch || '').trim()
+    if (year !== undefined) user.year = String(year || '').trim()
+    if (phone !== undefined) user.phone = String(phone || '').trim()
     if (password) {
-      if (String(password).length < 8) return res.status(400).json({ message: 'Password must be 8+ characters.' })
+      if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ message: 'Password must be 8+ characters.' })
       user.password = password // re-hashed by pre-save hook
     }
     await user.save()
@@ -110,6 +129,7 @@ router.patch('/students/:id', async (req, res, next) => {
 // Delete a student and their recruitment data.
 router.delete('/students/:id', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Student not found.' })
     const user = await User.findById(req.params.id)
     if (!user || user.role !== 'student') return res.status(404).json({ message: 'Student not found.' })
     await Promise.all([
@@ -133,11 +153,19 @@ router.get('/tasks', async (req, res, next) => {
 router.post('/tasks', async (req, res, next) => {
   try {
     const { title, description, domain, deadline, published } = req.body
-    if (!title?.trim()) return res.status(400).json({ message: 'Give the task a title.' })
+    const cleanTitle = String(title || '').trim()
+    if (!cleanTitle) return res.status(400).json({ message: 'Give the task a title.' })
     if (!isDomain(domain)) return res.status(400).json({ message: 'Choose a valid domain.' })
+    let parsedDeadline
+    if (deadline) {
+      parsedDeadline = new Date(deadline)
+      if (Number.isNaN(parsedDeadline.getTime())) {
+        return res.status(400).json({ message: 'Enter a valid deadline.' })
+      }
+    }
     const task = await RecruitmentTask.create({
-      title: title.trim(), description: description || '', domain,
-      deadline: deadline || undefined, published: !!published, createdBy: req.user._id,
+      title: cleanTitle, description: String(description || ''), domain,
+      deadline: parsedDeadline, published: !!published, createdBy: req.user._id,
     })
     res.status(201).json({ task })
   } catch (err) { next(err) }
@@ -145,15 +173,30 @@ router.post('/tasks', async (req, res, next) => {
 
 router.patch('/tasks/:id', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Task not found.' })
     const { title, description, domain, deadline, published } = req.body
     const update = {}
-    if (title !== undefined) update.title = title.trim()
-    if (description !== undefined) update.description = description
+    if (title !== undefined) {
+      const cleanTitle = String(title || '').trim()
+      if (!cleanTitle) return res.status(400).json({ message: 'Give the task a title.' })
+      update.title = cleanTitle
+    }
+    if (description !== undefined) update.description = String(description || '')
     if (domain !== undefined) {
       if (!isDomain(domain)) return res.status(400).json({ message: 'Choose a valid domain.' })
       update.domain = domain
     }
-    if (deadline !== undefined) update.deadline = deadline || null
+    if (deadline !== undefined) {
+      if (!deadline) {
+        update.deadline = null
+      } else {
+        const parsedDeadline = new Date(deadline)
+        if (Number.isNaN(parsedDeadline.getTime())) {
+          return res.status(400).json({ message: 'Enter a valid deadline.' })
+        }
+        update.deadline = parsedDeadline
+      }
+    }
     if (published !== undefined) update.published = !!published
     const task = await RecruitmentTask.findByIdAndUpdate(req.params.id, update, { new: true })
     if (!task) return res.status(404).json({ message: 'Task not found.' })
@@ -163,6 +206,7 @@ router.patch('/tasks/:id', async (req, res, next) => {
 
 router.delete('/tasks/:id', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Task not found.' })
     const task = await RecruitmentTask.findByIdAndDelete(req.params.id)
     if (!task) return res.status(404).json({ message: 'Task not found.' })
     await Submission.deleteMany({ task: task._id })
@@ -187,10 +231,21 @@ router.get('/submissions', async (req, res, next) => {
 // Score / give feedback on a submission.
 router.patch('/submissions/:id', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Submission not found.' })
     const { score, feedback } = req.body
     const update = { status: 'reviewed' }
-    if (score !== undefined && score !== null && score !== '') update.score = Number(score)
-    if (feedback !== undefined) update.feedback = feedback
+    if (score !== undefined) {
+      if (score === null || score === '') {
+        update.score = null
+      } else {
+        const parsedScore = Number(score)
+        if (!Number.isFinite(parsedScore) || parsedScore < 0) {
+          return res.status(400).json({ message: 'Score must be a non-negative number.' })
+        }
+        update.score = parsedScore
+      }
+    }
+    if (feedback !== undefined) update.feedback = String(feedback || '')
     const submission = await Submission.findByIdAndUpdate(req.params.id, update, { new: true })
       .populate('student', 'name email').populate('task', 'title domain')
     if (!submission) return res.status(404).json({ message: 'Submission not found.' })
@@ -208,15 +263,21 @@ router.get('/results', async (req, res, next) => {
 
 router.put('/results/:studentId', async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.studentId)) return res.status(404).json({ message: 'Student not found.' })
+    const student = await User.findOne({ _id: req.params.studentId, role: 'student' }).select('_id')
+    if (!student) return res.status(404).json({ message: 'Student not found.' })
     const { outcome, domain, remarks, published } = req.body
     if (!['selected', 'waitlisted', 'not-selected'].includes(outcome)) {
       return res.status(400).json({ message: 'Choose a valid outcome.' })
     }
+    if (domain && !isDomain(domain)) {
+      return res.status(400).json({ message: 'Choose a valid domain.' })
+    }
     const result = await Result.findOneAndUpdate(
       { student: req.params.studentId },
       {
-        student: req.params.studentId, outcome, domain: domain || '', remarks: remarks || '',
-        published: !!published, publishedAt: published ? new Date() : undefined,
+        student: req.params.studentId, outcome, domain: domain || '', remarks: String(remarks || ''),
+        published: !!published, publishedAt: published ? new Date() : null,
       },
       { new: true, upsert: true, setDefaultsOnInsert: true },
     ).populate('student', 'name email')

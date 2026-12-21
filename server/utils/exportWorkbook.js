@@ -94,9 +94,13 @@ export async function buildWorkbook() {
 
     // Domain-wise submissions: one column group per (domain, task).
     const subs = subsBy.get(id) || []
+    const usedBases = new Map()
     subs.forEach((sub) => {
       const d = describeSubmission(sub, taskById)
-      const base = `${d.domainLabel} | ${d.task.title}`
+      const rawBase = `${d.domainLabel} | ${d.task.title}`
+      const n = (usedBases.get(rawBase) || 0) + 1
+      usedBases.set(rawBase, n)
+      const base = n === 1 ? rawBase : `${rawBase} (#${n})`
       d.fields.forEach((f) => profile.set(`${base} | ${f.label}`, f))
     })
     profile.set('Total Submissions', { type: 'text', value: String(subs.length) })

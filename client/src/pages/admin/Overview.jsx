@@ -13,12 +13,32 @@ const CARDS = [
 
 export default function Overview() {
   const [stats, setStats] = useState(null)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
+  function load() {
+    setStats(null)
+    setError('')
     api.get('/api/admin/overview')
       .then((res) => setStats(res.data.stats))
-      .catch(() => setStats({ students: 0, applications: 0, submissions: 0, results: 0 }))
+      .catch((err) => setError(err.message || 'Could not load overview.'))
+  }
+
+  useEffect(() => {
+    load()
   }, [])
+
+  if (error) {
+    return (
+      <div>
+        <PageHeader title="Overview" description="A quick snapshot of recruitment." />
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load overview</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{error}</p>
+          <button onClick={load} className="btn-primary mt-5">Retry</button>
+        </div>
+      </div>
+    )
+  }
 
   if (!stats) return <Spinner full />
 
