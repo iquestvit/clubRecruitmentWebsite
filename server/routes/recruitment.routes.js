@@ -97,14 +97,14 @@ router.post('/submissions', protect, async (req, res, next) => {
     if (!task || !task.published) {
       return res.status(404).json({ message: 'That task is not available.' })
     }
-    if (!isValidSubmissionLink(link)) {
+    if (link?.trim() && !isValidSubmissionLink(link.trim())) {
       return res.status(400).json({ message: 'Enter a valid GitHub or public Google Drive link.' })
     }
     const submission = await Submission.findOneAndUpdate(
       { student: req.user._id, task: taskId },
       {
         student: req.user._id, task: taskId, domain: task.domain,
-        link: link.trim(), note: (note || '').trim(), status: 'submitted',
+        link: (link || '').trim(), note: (note || '').trim(), status: 'submitted',
       },
       { new: true, upsert: true, setDefaultsOnInsert: true },
     )
