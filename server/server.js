@@ -24,9 +24,18 @@ if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PRO
 // --- Core middleware ---
 app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, cb) {
+      if (!origin) return cb(null, true)
+      const clean = origin.replace(/\/+$/, '')
+      return cb(null, allowedOrigins.includes(clean))
+    },
     credentials: true, // allow the auth cookie across origins
   }),
 )

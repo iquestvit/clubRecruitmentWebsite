@@ -15,9 +15,11 @@ export default function ForgotPassword() {
 
   async function findAccount(e) {
     e.preventDefault()
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail) return setError('Enter your VIT email.')
     setError(''); setBusy(true)
     try {
-      const res = await api.post('/api/auth/security-questions', { email })
+      const res = await api.post('/api/auth/security-questions', { email: trimmedEmail })
       setQuestions(res.data.questions)
       setEmail(res.data.email)
       setStep('answers')
@@ -29,11 +31,12 @@ export default function ForgotPassword() {
   async function reset(e) {
     e.preventDefault()
     setError('')
+    if (answers.some((a) => !a.trim())) return setError('Answer both security questions.')
     if (newPassword.length < 8) return setError('New password must be at least 8 characters.')
     if (newPassword !== confirm) return setError('Passwords do not match.')
     setBusy(true)
     try {
-      await api.post('/api/auth/reset-with-answers', { email, answers, newPassword })
+      await api.post('/api/auth/reset-with-answers', { email: email.trim(), answers, newPassword })
       setStep('done')
     } catch (err) {
       setError(err.message)

@@ -21,6 +21,7 @@ export default function Tasks() {
   useEffect(() => { load() }, [])
 
   async function togglePublish(t) {
+    setError('')
     try {
       const res = await api.patch(`/api/admin/tasks/${t._id}`, { published: !t.published })
       setTasks((ts) => ts.map((x) => x._id === t._id ? res.data.task : x))
@@ -28,6 +29,7 @@ export default function Tasks() {
   }
   async function remove(id) {
     if (!window.confirm('Delete this task and its submissions?')) return
+    setError('')
     try {
       await api.delete(`/api/admin/tasks/${id}`)
       setTasks((ts) => ts.filter((x) => x._id !== id))

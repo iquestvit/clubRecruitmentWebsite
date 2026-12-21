@@ -23,7 +23,7 @@ const initial = {
   q1: SECURITY_QUESTIONS[0], a1: '', q2: SECURITY_QUESTIONS[1], a2: '',
 }
 
-const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim())
 
 export default function Register() {
   const { register } = useAuth()
@@ -50,8 +50,8 @@ export default function Register() {
     const e = {}
     if (!form.name.trim()) e.name = 'Enter your full name.'
     if (!isEmail(form.email)) e.email = 'Enter a valid VIT email.'
-    if (form.personalEmail && !isEmail(form.personalEmail)) e.personalEmail = 'Enter a valid email.'
-    if (!/^\+?[0-9\s-]{7,15}$/.test(form.phone)) e.phone = 'Enter a valid phone number.'
+    if (form.personalEmail.trim() && !isEmail(form.personalEmail)) e.personalEmail = 'Enter a valid email.'
+    if (!/^\+?[0-9\s-]{7,15}$/.test(form.phone.trim())) e.phone = 'Enter a valid phone number.'
     if (!form.year) e.year = 'Select your year.'
     if (!form.semester) e.semester = 'Select your semester.'
     if (!form.branch.trim()) e.branch = 'Enter your branch.'
@@ -80,16 +80,16 @@ export default function Register() {
     setServerError('')
     try {
       await register({
-        name: form.name, email: form.email, password: form.password,
+        name: form.name.trim(), email: form.email.trim(), password: form.password,
         confirmPassword: form.confirmPassword,
-        personalEmail: form.personalEmail, phone: form.phone,
-        whatsapp: form.whatsapp, instagram: form.instagram,
-        year: form.year, semester: form.semester, branch: form.branch,
-        cgpa: form.cgpa, cgpaIsSem1: form.cgpaIsSem1,
+        personalEmail: form.personalEmail.trim(), phone: form.phone.trim(),
+        whatsapp: form.whatsapp.trim(), instagram: form.instagram.trim(),
+        year: form.year, semester: form.semester, branch: form.branch.trim(),
+        cgpa: form.cgpa.trim(), cgpaIsSem1: form.cgpaIsSem1,
         interests: form.interests,
         securityQuestions: [
-          { question: form.q1, answer: form.a1 },
-          { question: form.q2, answer: form.a2 },
+          { question: form.q1, answer: form.a1.trim() },
+          { question: form.q2, answer: form.a2.trim() },
         ],
       })
       navigate('/dashboard', { replace: true })

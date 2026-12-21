@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import mongoose from 'mongoose'
 import { protect } from '../middleware/auth.js'
 import RecruitmentApplication from '../models/RecruitmentApplication.js'
 import RecruitmentTask from '../models/RecruitmentTask.js'
@@ -18,8 +19,8 @@ router.post('/application', protect, async (req, res, next) => {
     }
     const cleanProjects = Array.isArray(projects)
       ? projects
-          .filter((p) => p?.link?.trim())
-          .map((p) => ({ title: (p.title || '').trim(), link: p.link.trim() }))
+          .filter((p) => typeof p?.link === 'string' && p.link.trim())
+          .map((p) => ({ title: String(p.title || '').trim(), link: p.link.trim() }))
       : []
     for (const p of cleanProjects) {
       if (!isValidSubmissionLink(p.link)) {
@@ -30,9 +31,9 @@ router.post('/application', protect, async (req, res, next) => {
       { student: req.user._id },
       {
         student: req.user._id,
-        class10: (class10 || '').trim(),
-        class12: (class12 || '').trim(),
-        skills: (skills || '').trim(),
+        class10: String(class10 || '').trim(),
+        class12: String(class12 || '').trim(),
+        skills: String(skills || '').trim(),
         projects: cleanProjects,
         coreDomain,
       },
@@ -66,6 +67,9 @@ router.post('/test/start', protect, async (req, res, next) => {
     if (!application) {
       return res.status(400).json({ message: 'Fill the application form first.' })
     }
+    if (application.status === 'closed') {
+      return res.status(403).json({ message: 'Your application is closed.' })
+    }
     application.testDomains = clean
     if (application.status === 'form-submitted') application.status = 'test-started'
     await application.save()
@@ -75,14 +79,20 @@ router.post('/test/start', protect, async (req, res, next) => {
   }
 })
 
-// Published tasks for the domains the student chose.
+// Published tasks for the domains the student chose (only after applying & selecting domains).
 router.get('/tasks', protect, async (req, res, next) => {
   try {
     const application = await RecruitmentApplication.findOne({ student: req.user._id })
-    const domains = application?.testDomains?.length ? application.testDomains : []
-    const filter = { published: true }
-    if (domains.length) filter.domain = { $in: domains }
-    const tasks = await RecruitmentTask.find(filter).sort({ domain: 1, createdAt: 1 })
+    if (!application) {
+      return res.status(403).json({ message: 'Fill the application form first.' })
+    }
+    if (!application.testDomains?.length) {
+      return res.status(403).json({ message: 'Select your test domains first.' })
+    }
+    const tasks = await RecruitmentTask.find({
+      published: true,
+      domain: { $in: application.testDomains },
+    }).sort({ domain: 1, createdAt: 1 })
     res.json({ tasks })
   } catch (err) {
     next(err)
@@ -93,6 +103,9 @@ router.get('/tasks', protect, async (req, res, next) => {
 router.post('/submissions', protect, async (req, res, next) => {
   try {
     const { taskId, link, note } = req.body
+    if (!mongoose.isValidObjectId(taskId)) {
+      return res.status(400).json({ message: 'Invalid task ID.' })
+    }
     const task = await RecruitmentTask.findById(taskId)
     if (!task || !task.published) {
       return res.status(404).json({ message: 'That task is not available.' })
@@ -109,7 +122,7 @@ router.post('/submissions', protect, async (req, res, next) => {
       { new: true, upsert: true, setDefaultsOnInsert: true },
     )
     await RecruitmentApplication.updateOne(
-      { student: req.user._id },
+      { student: req.user._id, status: { $in: ['form-submitted', 'test-started'] } },
       { $set: { status: 'test-submitted' } },
     )
     res.status(201).json({ submission })

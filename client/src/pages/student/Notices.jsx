@@ -7,12 +7,19 @@ import { PageHeader, SectionPlaceholder } from '../../components/ui/Page'
 export default function Notices() {
   const [notices, setNotices] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  function load() {
+    setLoading(true)
+    setError('')
+    api.get('/api/notifications')
+      .then((res) => setNotices(res.data?.notifications || []))
+      .catch((err) => setError(err.message || 'Could not load notices.'))
+      .finally(() => setLoading(false))
+  }
 
   useEffect(() => {
-    api.get('/api/notifications')
-      .then((res) => setNotices(res.data.notifications || []))
-      .catch(() => setNotices([]))
-      .finally(() => setLoading(false))
+    load()
   }, [])
 
   if (loading) return <Spinner full />
@@ -20,7 +27,13 @@ export default function Notices() {
   return (
     <div>
       <PageHeader title="Notices" description="Announcements and updates from the recruitment team." />
-      {notices.length === 0 ? (
+      {error ? (
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load notices</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{error}</p>
+          <button onClick={load} className="btn-primary mt-5">Retry</button>
+        </div>
+      ) : notices.length === 0 ? (
         <SectionPlaceholder icon={Bell} title="No notices yet"
           description="When the team posts an update, it’ll show up here." />
       ) : (

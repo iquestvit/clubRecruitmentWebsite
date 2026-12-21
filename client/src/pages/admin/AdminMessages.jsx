@@ -68,15 +68,24 @@ export default function AdminMessages() {
 function MessageItem({ message, onAnswered, onDelete }) {
   const [answer, setAnswer] = useState(message.answer || '')
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
 
+  function openEditor() {
+    setAnswer(message.answer || '')
+    setError('')
+    setOpen(true)
+  }
+
   async function save() {
-    if (!answer.trim()) return
-    setBusy(true)
+    if (!answer.trim()) return setError('Write an answer first.')
+    setBusy(true); setError('')
     try {
       const res = await api.patch(`/api/admin/messages/${message._id}`, { answer })
       onAnswered(res.data.message)
       setOpen(false)
+    } catch (err) {
+      setError(err.message)
     } finally { setBusy(false) }
   }
 
@@ -100,14 +109,15 @@ function MessageItem({ message, onAnswered, onDelete }) {
       {message.kind === 'question' && (
         open ? (
           <div className="mt-3 space-y-2">
+            {error && <p className="field-error">{error}</p>}
             <textarea className="field" rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Write a reply…" />
             <div className="flex gap-2">
               <button onClick={save} disabled={busy} className="btn-primary">{busy ? 'Saving…' : 'Send reply'}</button>
-              <button onClick={() => setOpen(false)} className="btn-ghost">Cancel</button>
+              <button onClick={() => { setAnswer(message.answer || ''); setError(''); setOpen(false) }} className="btn-ghost">Cancel</button>
             </div>
           </div>
         ) : (
-          <button onClick={() => setOpen(true)} className="btn-ghost mt-2 text-xs">{message.answer ? 'Edit reply' : 'Reply'}</button>
+          <button onClick={openEditor} className="btn-ghost mt-2 text-xs">{message.answer ? 'Edit reply' : 'Reply'}</button>
         )
       )}
     </li>

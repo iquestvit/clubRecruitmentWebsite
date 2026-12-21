@@ -7,15 +7,18 @@ import { PageHeader, SectionPlaceholder } from '../../components/ui/Page'
 export default function Board() {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const load = () =>
-    api.get('/api/messages')
-      .then((res) => setMessages(res.data.messages || []))
-      .catch(() => setMessages([]))
+  const load = () => {
+    setLoadError('')
+    return api.get('/api/messages')
+      .then((res) => setMessages(res.data?.messages || []))
+      .catch((err) => setLoadError(err.message || 'Could not load messages.'))
       .finally(() => setLoading(false))
+  }
 
   useEffect(() => { load() }, [])
 
@@ -49,7 +52,13 @@ export default function Board() {
         </div>
       </form>
 
-      {loading ? <Spinner full /> : messages.length === 0 ? (
+      {loading ? <Spinner full /> : loadError ? (
+        <div className="card p-6 text-center">
+          <p className="text-base font-medium text-ink">Couldn’t load messages</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{loadError}</p>
+          <button onClick={() => { setLoading(true); load() }} className="btn-primary mt-5">Retry</button>
+        </div>
+      ) : messages.length === 0 ? (
         <SectionPlaceholder icon={MessagesSquare} title="No messages yet"
           description="Be the first to post - or wait for an announcement from the team." />
       ) : (

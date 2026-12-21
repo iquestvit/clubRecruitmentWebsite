@@ -7,32 +7,48 @@ import { PageHeader, SectionPlaceholder } from '../../components/ui/Page'
 
 export default function ManageStudents() {
   const [students, setStudents] = useState([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
+  const [activeQ, setActiveQ] = useState('')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(null) // student object
   const [viewing, setViewing] = useState(null) // student id whose full profile is open
   const [error, setError] = useState('')
 
-  const load = (query = '') =>
-    api.get('/api/admin/students', { params: { q: query, limit: 100 } })
-      .then((res) => setStudents(res.data.students || []))
+  const PAGE_SIZE = 100
+
+  const load = (query = '', targetPage = 1) => {
+    setError('')
+    setLoading(true)
+    return api.get('/api/admin/students', { params: { q: query, page: targetPage, limit: PAGE_SIZE } })
+      .then((res) => {
+        setStudents(res.data.students || [])
+        setTotal(res.data.total ?? (res.data.students || []).length)
+        setPage(res.data.page || targetPage)
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
+  }
 
   useEffect(() => { load() }, [])
 
   function onSearch(e) {
     e.preventDefault()
-    setLoading(true)
-    load(q)
+    setActiveQ(q)
+    load(q, 1)
   }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   async function remove(id) {
     if (!window.confirm('Delete this student and all their recruitment data? This cannot be undone.')) return
+    setError('')
     try {
       await api.delete(`/api/admin/students/${id}`)
       setStudents((s) => s.filter((x) => x.id !== id))
+      setTotal((t) => Math.max(0, t - 1))
     } catch (err) { setError(err.message) }
   }
 
@@ -45,7 +61,7 @@ export default function ManageStudents() {
 
       {error && <p className="field-error mb-4 rounded-card bg-brand-soft p-3">{error}</p>}
 
-      {adding && <StudentForm onClose={() => setAdding(false)} onSaved={(s) => { setStudents((list) => [s, ...list]); setAdding(false) }} />}
+      {adding && <StudentForm onClose={() => setAdding(false)} onSaved={(s) => { setStudents((list) => [s, ...list]); setTotal((t) => t + 1); setAdding(false) }} />}
       {editing && <StudentForm student={editing} onClose={() => setEditing(null)}
         onSaved={(s) => { setStudents((list) => list.map((x) => x.id === s.id ? s : x)); setEditing(null) }} />}
 
@@ -83,6 +99,15 @@ export default function ManageStudents() {
               </li>
             ))}
           </ul>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-line px-4 py-3 text-sm text-ink-soft">
+              <span>Showing page {page} of {totalPages} ({total} total)</span>
+              <div className="flex gap-2">
+                <button type="button" disabled={page <= 1} onClick={() => load(activeQ, page - 1)} className="btn-secondary px-3 py-1.5 text-xs">Previous</button>
+                <button type="button" disabled={page >= totalPages} onClick={() => load(activeQ, page + 1)} className="btn-secondary px-3 py-1.5 text-xs">Next</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

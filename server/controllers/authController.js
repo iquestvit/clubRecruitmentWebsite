@@ -27,7 +27,8 @@ export function publicUser(u) {
   }
 }
 
-const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || ''))
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim())
+const cleanEmail = (s) => String(s || '').trim().toLowerCase()
 
 export async function register(req, res, next) {
   try {
@@ -38,52 +39,65 @@ export async function register(req, res, next) {
       interests, securityQuestions,
     } = req.body
 
-    if (!name?.trim() || !email?.trim() || !password) {
+    const normalizedName = String(name || '').trim()
+    const normalizedEmail = cleanEmail(email)
+    const normalizedPersonalEmail = cleanEmail(personalEmail)
+    const normalizedPassword = typeof password === 'string' ? password : ''
+
+    if (!normalizedName || !normalizedEmail || !normalizedPassword) {
       return res.status(400).json({ message: 'Full name, VIT email, and password are required.' })
     }
-    if (!isEmail(email)) {
+    if (!isEmail(normalizedEmail)) {
       return res.status(400).json({ message: 'Enter a valid email address.' })
     }
-    if (String(password).length < 8) {
+    if (normalizedPersonalEmail && !isEmail(normalizedPersonalEmail)) {
+      return res.status(400).json({ message: 'Enter a valid personal email address.' })
+    }
+    if (normalizedPassword.length < 8) {
       return res.status(400).json({ message: 'Password must be at least 8 characters.' })
     }
-    if (confirmPassword !== undefined && password !== confirmPassword) {
+    if (confirmPassword !== undefined && normalizedPassword !== confirmPassword) {
       return res.status(400).json({ message: 'Passwords do not match.' })
     }
     // Exactly two security questions with non-empty answers.
     if (!Array.isArray(securityQuestions) || securityQuestions.length !== 2 ||
-        securityQuestions.some((q) => !q?.question?.trim() || !q?.answer?.trim())) {
+        securityQuestions.some((q) => !String(q?.question || '').trim() || !String(q?.answer || '').trim())) {
       return res.status(400).json({ message: 'Set two security questions, each with an answer.' })
     }
     const cleanInterests = Array.isArray(interests) ? interests.filter(isDomain) : []
 
-    const exists = await User.findOne({ email: email.toLowerCase() })
+    const exists = await User.findOne({ email: normalizedEmail })
     if (exists) return res.status(409).json({ message: 'An account with this email already exists.' })
 
     const hashedQuestions = await Promise.all(
       securityQuestions.map(async (q) => ({
-        question: q.question.trim(),
-        answerHash: await User.hashAnswer(q.answer),
-        answerEnc: encryptAnswer(q.answer),
+        question: String(q.question).trim(),
+        answerHash: await User.hashAnswer(String(q.answer)),
+        answerEnc: encryptAnswer(String(q.answer)),
       })),
     )
 
     const user = await User.create({
-      name: name.trim(),
-      email: email.toLowerCase(),
-      password,
+      name: normalizedName,
+      email: normalizedEmail,
+      password: normalizedPassword,
       role: 'student', // role is never taken from the client
-      personalEmail: (personalEmail || '').toLowerCase(),
-      phone, whatsapp, instagram,
-      year, semester, branch,
-      cgpa: cgpa ? String(cgpa) : '',
+      personalEmail: normalizedPersonalEmail,
+      phone: String(phone || '').trim(),
+      whatsapp: String(whatsapp || '').trim(),
+      instagram: String(instagram || '').trim(),
+      year: String(year || '').trim(),
+      semester: String(semester || '').trim(),
+      branch: String(branch || '').trim(),
+      cgpa: cgpa ? String(cgpa).trim() : '',
       cgpaIsSem1: !!cgpaIsSem1,
       interests: cleanInterests,
       securityQuestions: hashedQuestions,
     })
 
-    setAuthCookie(res, signToken(user._id))
-    res.status(201).json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.status(201).json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
@@ -91,11 +105,12 @@ export async function register(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body
-    if (!email || !password) {
+    const normalizedEmail = cleanEmail(req.body?.email)
+    const password = typeof req.body?.password === 'string' ? req.body.password : ''
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ message: 'Email and password are required.' })
     }
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password')
+    const user = await User.findOne({ email: normalizedEmail }).select('+password')
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
@@ -104,8 +119,9 @@ export async function login(req, res, next) {
     if (user.role === 'admin') {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
-    setAuthCookie(res, signToken(user._id))
-    res.json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
@@ -132,16 +148,18 @@ export async function adminLogin(req, res, next) {
         retryAfter, attemptsLeft,
       })
     }
-    if (!email || !password) return res.status(400).json({ message: 'Email and password are required.' })
+    const normalizedEmail = cleanEmail(email)
+    if (!normalizedEmail || typeof password !== 'string' || !password) return res.status(400).json({ message: 'Email and password are required.' })
     if (!verifyCaptcha(captchaId, captchaAnswer)) return fail('Captcha is incorrect or expired.')
 
-    const user = await User.findOne({ email: String(email).toLowerCase() }).select('+password')
+    const user = await User.findOne({ email: normalizedEmail }).select('+password')
     if (!user || user.role !== 'admin' || !(await user.comparePassword(password))) {
       return fail('Invalid email or password.')
     }
     clearFailures(req.ip)
-    setAuthCookie(res, signToken(user._id))
-    res.json({ user: publicUser(user) })
+    const token = signToken(user._id)
+    setAuthCookie(res, token)
+    res.json({ user: publicUser(user), token })
   } catch (err) {
     next(err)
   }
@@ -155,8 +173,11 @@ export async function logout(req, res) {
 // Step 1 of reset: look up the account's two security questions by email.
 export async function getSecurityQuestions(req, res, next) {
   try {
-    const { email } = req.body
-    const user = await User.findOne({ email: (email || '').toLowerCase() }).select('+securityQuestions')
+    const normalizedEmail = cleanEmail(req.body?.email)
+    if (!normalizedEmail) {
+      return res.status(400).json({ message: 'Enter your VIT email.' })
+    }
+    const user = await User.findOne({ email: normalizedEmail }).select('+securityQuestions')
     if (!user || !user.securityQuestions?.length) {
       return res.status(404).json({ message: 'No account with security questions was found for that email.' })
     }
@@ -172,14 +193,15 @@ export async function getSecurityQuestions(req, res, next) {
 // Step 2 of reset: verify both answers, then set the new password.
 export async function resetWithAnswers(req, res, next) {
   try {
-    const { email, answers, newPassword } = req.body
-    if (!Array.isArray(answers) || answers.length !== 2) {
+    const normalizedEmail = cleanEmail(req.body?.email)
+    const { answers, newPassword } = req.body
+    if (!Array.isArray(answers) || answers.length !== 2 || answers.some((a) => !String(a || '').trim())) {
       return res.status(400).json({ message: 'Answer both security questions.' })
     }
-    if (!newPassword || String(newPassword).length < 8) {
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
       return res.status(400).json({ message: 'New password must be at least 8 characters.' })
     }
-    const user = await User.findOne({ email: (email || '').toLowerCase() }).select('+securityQuestions +password')
+    const user = await User.findOne({ email: normalizedEmail }).select('+securityQuestions +password')
     if (!user || user.securityQuestions?.length !== 2) {
       return res.status(400).json({ message: 'Could not verify this account.' })
     }

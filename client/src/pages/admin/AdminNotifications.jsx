@@ -32,6 +32,7 @@ export default function AdminNotifications() {
 
   async function remove(id) {
     if (!window.confirm('Delete this notice?')) return
+    setError('')
     try {
       await api.delete(`/api/admin/notifications/${id}`)
       setNotices((n) => n.filter((x) => x._id !== id))

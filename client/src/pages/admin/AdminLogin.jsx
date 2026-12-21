@@ -44,7 +44,7 @@ export default function AdminLogin() {
     if (lockSeconds > 0) return
     setError(''); setBusy(true)
     try {
-      await adminLogin({ email, password, captchaId: captcha.id, captchaAnswer })
+      await adminLogin({ email: email.trim(), password, captchaId: captcha.id, captchaAnswer: captchaAnswer.trim() })
       navigate('/admin', { replace: true })
     } catch (err) {
       setError(err.message)
