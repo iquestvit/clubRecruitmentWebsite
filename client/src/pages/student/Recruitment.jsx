@@ -305,7 +305,6 @@ function TaskCard({ task, submission, onSubmitted }) {
 
   async function submit(e) {
     e.preventDefault()
-    if (!link.trim()) return setError('Enter your submission link.')
     setError(''); setBusy(true)
     try {
       await api.post('/api/recruitment/submissions', { taskId: task._id, link: link.trim(), note })
@@ -334,10 +333,14 @@ function TaskCard({ task, submission, onSubmitted }) {
 
       {submission && !open ? (
         <div className="mt-4 rounded-card bg-surface-page p-3">
-          <a href={submission.link} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep break-all">
-            <ExternalLink size={14} /> {submission.link}
-          </a>
+          {submission.link ? (
+            <a href={submission.link} target="_blank" rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-deep break-all">
+              <ExternalLink size={14} /> {submission.link}
+            </a>
+          ) : (
+            <p className="text-xs text-ink-faint">No link provided</p>
+          )}
           {submission.note && <p className="mt-2 whitespace-pre-wrap text-sm text-ink-soft">{submission.note}</p>}
           <button onClick={openEditor} className="btn-ghost mt-2 text-xs">Edit submission</button>
         </div>
@@ -345,9 +348,9 @@ function TaskCard({ task, submission, onSubmitted }) {
         <form onSubmit={submit} className="mt-4 space-y-3 border-t border-line pt-4">
           {error && <p className="field-error">{error}</p>}
           <div>
-            <label className="field-label">Submission link</label>
+            <label className="field-label">Submission link (optional)</label>
             <input className="field" value={link} onChange={(e) => setLink(e.target.value)}
-              placeholder="GitHub repo or public Google Drive link" />
+              placeholder="GitHub repo or public Google Drive link (optional)" />
           </div>
           <div>
             <label className="field-label">How to run it + description</label>

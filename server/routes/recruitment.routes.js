@@ -110,14 +110,25 @@ router.post('/submissions', protect, async (req, res, next) => {
     if (!task || !task.published) {
       return res.status(404).json({ message: 'That task is not available.' })
     }
-    if (link?.trim() && !isValidSubmissionLink(link.trim())) {
+    const application = await RecruitmentApplication.findOne({ student: req.user._id })
+    if (!application) {
+      return res.status(403).json({ message: 'Fill the application form first.' })
+    }
+    if (!application.testDomains?.length || !application.testDomains.includes(task.domain)) {
+      return res.status(403).json({ message: 'Choose this domain before submitting tasks for it.' })
+    }
+    if (application.status === 'closed') {
+      return res.status(403).json({ message: 'Submissions are closed for your application.' })
+    }
+    const cleanLink = String(link || '').trim()
+    if (cleanLink && !isValidSubmissionLink(cleanLink)) {
       return res.status(400).json({ message: 'Enter a valid GitHub or public Google Drive link.' })
     }
     const submission = await Submission.findOneAndUpdate(
       { student: req.user._id, task: taskId },
       {
         student: req.user._id, task: taskId, domain: task.domain,
-        link: (link || '').trim(), note: (note || '').trim(), status: 'submitted',
+        link: cleanLink, note: String(note || '').trim(), status: 'submitted',
       },
       { new: true, upsert: true, setDefaultsOnInsert: true },
     )

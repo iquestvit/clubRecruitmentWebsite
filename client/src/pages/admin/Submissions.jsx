@@ -121,10 +121,14 @@ function SubmissionCard({ submission, onScored }) {
         {submission.status === 'reviewed' ? <span className="badge-green">Reviewed</span> : <span className="badge-amber">New</span>}
       </div>
 
-      <a href={submission.link} target="_blank" rel="noreferrer"
-        className="mt-3 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-brand-deep">
-        <ExternalLink size={14} /> {submission.link}
-      </a>
+      {submission.link ? (
+        <a href={submission.link} target="_blank" rel="noreferrer"
+          className="mt-3 inline-flex items-center gap-1.5 break-all text-sm font-semibold text-brand-deep">
+          <ExternalLink size={14} /> {submission.link}
+        </a>
+      ) : (
+        <p className="mt-3 text-xs text-ink-faint">No link provided</p>
+      )}
       {submission.note && <p className="mt-2 whitespace-pre-wrap rounded-card bg-surface-page p-3 text-sm text-ink-soft">{submission.note}</p>}
       {error && <p className="field-error mt-3">{error}</p>}
 
